@@ -159,11 +159,20 @@ Windows + 日本語パス環境でのGradle Testワーカーの既知の問題�
 
 ## beat-linkのフォーク(XDJ-AZ対応)
 
-本家beat-link 8.0.0はXDJ-AZに対応していないため、フォーク
-([5373mgr/beat-link](https://github.com/5373mgr/beat-link)の`xdj-az-rekordbox-mode`ブランチ)を
+本家beat-linkの正式版(8.0.0)はXDJ-AZに対応していないため、フォーク
+([5373mgr/beat-link](https://github.com/5373mgr/beat-link)の`xdj-az-rekordbox-mode-8.1`ブランチ。
+本家mainの8.1.0-SNAPSHOT(CDJ-3000X対応・ShowKontrol等のパケットを名前で無視する機能等を含む)の上に
+フォーク独自の修正4つを載せたもの。8.0.0ベースの旧ブランチは`xdj-az-rekordbox-mode`)を
 `third_party/beat-link`にサブモジュールとして置き、`beat-link-fork`サブプロジェクトでソースから
 ビルドしている(本家のMavenビルドは使わない)。フォークを変更したら、フォーク側でコミット・プッシュした上で
 このリポジトリでサブモジュールの参照コミットを更新してコミットすること。
+本家を取り込み直す場合は、本家mainから新しいブランチを切ってフォークのコミットをcherry-pickする
+(XDJ-AZ検出時のモード分岐は本家の`VirtualCdj.start()`の構造が変わりやすく、衝突しやすい)。
+
+8.1.0-SNAPSHOTが依存するcrate-digger 0.2.2-SNAPSHOTはMaven Centralに無いため、ルートの
+`build.gradle.kts`でCentral Portalのスナップショットリポジトリを追加し、`beat-link-fork`側で
+タイムスタンプ付きの版を固定している。スナップショットは約90日で削除されるので、ビルドで
+crate-diggerが見つからなくなったら本家の正式版か最新スナップショットに更新すること。
 
 XDJ-AZを実機でパケットキャプチャして分かったこと:
 

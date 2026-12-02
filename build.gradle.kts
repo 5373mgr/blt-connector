@@ -5,6 +5,13 @@ plugins {
 allprojects {
     repositories {
         mavenCentral()
+        // beat-linkのフォーク(本家8.1.0-SNAPSHOTベース)が依存するcrate-digger 0.2.2-SNAPSHOTはMaven Centralに無く、
+        // Central Portalのスナップショットリポジトリにしか無い(依存解決はプロジェクトごとなので全プロジェクトに置く)。
+        // スナップショットは一定期間(約90日)で削除されるため、beat-link-fork側でタイムスタンプ付きの版を固定している。
+        // 取得できなくなったら本家crate-diggerの正式版(またはその時点の最新スナップショット)に更新すること。
+        maven("https://central.sonatype.com/repository/maven-snapshots/") {
+            content { includeModule("org.deepsymmetry", "crate-digger") }
+        }
     }
 }
 
