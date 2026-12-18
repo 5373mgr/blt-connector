@@ -95,6 +95,19 @@ ResolumeなどHTMLを直接読み込めないVJソフト向けに、PiのOverlay
 | `--transparent` | `true` | 背景を透過してアルファ付きで送出(Resolume側で映像に重ねられる) |
 | `--zoom` | `1.0` | ページの拡大率 |
 | `--preview-scale` | `0.5` | プレビューウィンドウの表示倍率(送出解像度には影響しない) |
+| `--watch-layout` | `true` | Overlayの`/layout`を監視して変更時に自動再読み込み(BLT Overlay以外の外部ページは`false`推奨) |
+
+### 複数ページの同時送出
+
+`--url`を複数回書くと、1プロセスでページごとに別々のNDIソースとして同時に送出する(ページごとにプレビューウィンドウが開き、
+閉じたウィンドウのソースだけ止まる。全部閉じると終了)。`--url`の後ろに書いたオプションはそのページだけに効き、
+最初の`--url`より前に書いたオプションは全ページ共通の既定値になる。同じ`--name`が重なった場合は自動で番号が付く。
+
+```bash
+./gradlew :ndi:run --args="--url=http://192.168.50.1:8090/ --name=BLT-Overlay --url=https://nico-comment.kominami-nakami.workers.dev/overlay?room=room-493r3y2t0j --name=Nico-Comment --watch-layout=false"
+```
+
+ページ数×解像度×fpsの分だけPCの負荷が増えるので、重い場合は`--fps`や解像度を下げること。
 
 Piが起動していない・再起動中でもページの読み込みを5秒おきに再試行する。
 Overlayエディタでレイアウトを変更すると3秒以内に自動で再読み込みする(プレビューウィンドウでF5を押すと手動で再読み込み)。
