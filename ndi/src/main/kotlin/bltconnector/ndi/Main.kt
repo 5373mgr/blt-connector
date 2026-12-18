@@ -56,6 +56,8 @@ data class PageOptions(
     val previewScale: Double = 0.5,
     /** Overlayの`/layout`を監視して変更時に再読み込みする(BLT Overlay以外の外部ページならfalseにする)。 */
     val watchLayout: Boolean = true,
+    /** WebViewで崩れる絵文字をTwemojiの画像に置き換える。 */
+    val emoji: Boolean = true,
 ) {
     fun with(key: String, value: String): PageOptions = when (key) {
         "url" -> copy(url = value)
@@ -67,6 +69,7 @@ data class PageOptions(
         "zoom" -> value.toDoubleOrNull()?.let { copy(zoom = it) } ?: this
         "preview-scale" -> value.toDoubleOrNull()?.let { copy(previewScale = it) } ?: this
         "watch-layout" -> copy(watchLayout = value.toBoolean())
+        "emoji" -> copy(emoji = value.toBoolean())
         else -> this
     }
 }
@@ -76,7 +79,7 @@ data class PageOptions(
  *
  * 複数ページを同時に送出する場合は`--url`を複数回書く。`--url`が出るたびに新しいページ(NDIソース)が
  * 始まり、その後ろに書いたページ用オプション(`--name`/`--width`/`--height`/`--fps`/`--transparent`/
- * `--zoom`/`--preview-scale`/`--watch-layout`)はそのページだけに効く。最初の`--url`より前に書いたページ用オプションは
+ * `--zoom`/`--preview-scale`/`--watch-layout`/`--emoji`)はそのページだけに効く。最初の`--url`より前に書いたページ用オプションは
  * 全ページ共通の既定値になる。
  *
  * 例: `--fps=30 --url=http://pi:8090/ --name=Overlay --url=http://pi:8090/monitor --name=Monitor --transparent=false`
@@ -129,6 +132,11 @@ fun main(args: Array<String>) {
 }
 
 private const val LAYOUT_POLL_INTERVAL_MS = 3000L
+
+/** ページ内の絵文字をTwemojiの画像に置き換えるスクリプト(`emoji.js`)。 */
+private val EMOJI_SCRIPT: String by lazy {
+    NdiApp::class.java.getResource("/emoji.js")!!.readText(Charsets.UTF_8)
+}
 
 class NdiApp : Application() {
     private val outputs = mutableListOf<PageOutput>()
@@ -204,6 +212,13 @@ class PageOutput(
         val engine = webView.engine
         // Piの再起動中・電源投入前などで読み込みに失敗したら、数秒おきに再試行する
         engine.loadWorker.stateProperty().addListener { _, _, state ->
+            if (state == Worker.State.SUCCEEDED && options.emoji) {
+                try {
+                    engine.executeScript(EMOJI_SCRIPT)
+                } catch (e: Exception) {
+                    println("[${options.name}] 絵文字置き換えスクリプトの実行に失敗しました: ${e.message}")
+                }
+            }
             if (state == Worker.State.FAILED && running) {
                 println("[${options.name}] ページの読み込みに失敗しました。5秒後に再試行します: ${options.url}")
                 PauseTransition(Duration.seconds(5.0)).apply { setOnFinished { if (running) engine.load(options.url) } }.play()

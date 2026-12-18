@@ -96,6 +96,7 @@ ResolumeなどHTMLを直接読み込めないVJソフト向けに、PiのOverlay
 | `--zoom` | `1.0` | ページの拡大率 |
 | `--preview-scale` | `0.5` | プレビューウィンドウの表示倍率(送出解像度には影響しない) |
 | `--watch-layout` | `true` | Overlayの`/layout`を監視して変更時に自動再読み込み(BLT Overlay以外の外部ページは`false`推奨) |
+| `--emoji` | `true` | ページ内の絵文字を[Twemoji](https://github.com/jdecked/twemoji)の画像(jsDelivrから取得)に置き換える。JavaFXのWebViewはカラー絵文字を描画できず白黒・□で崩れるため。オフライン時は元の文字のまま |
 
 ### 複数ページの同時送出
 
